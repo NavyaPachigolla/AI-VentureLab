@@ -9,11 +9,11 @@ Multi-Agent AI Startup Research, Validation & Product Planning Platform.
 - **TypeScript** 5
 - **Tailwind CSS** 4
 - **shadcn/ui** (base-nova)
-- **Supabase** (PostgreSQL persistence)
+- **Supabase** (PostgreSQL persistence and Auth)
 
 ## Current Phase
 
-**Phase 5 — Supabase Database Integration** — project briefs are persisted via Supabase and exposed through `/api/projects`.
+**Phase 6 — Supabase Authentication** — email/password auth, protected dashboard routes, and per-user project ownership.
 
 ## Environment Variables
 
@@ -22,11 +22,22 @@ Copy `.env.example` to `.env.local` and set:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
-Use only the Supabase publishable key in the frontend. Never commit real credentials.
+Use only the Supabase publishable key in the frontend. Never commit real credentials or the service-role key.
 
 ## Database Migrations
 
-SQL migrations live in `supabase/migrations/`. Apply them to your Supabase project before using project persistence.
+SQL migrations live in `supabase/migrations/`. Apply them in the Supabase SQL editor (or CLI) in timestamp order before using persistence and auth-scoped projects.
+
+Phase 6 ownership policies are in `20260919120000_projects_user_ownership.sql`.
+
+## Authentication
+
+Enable Email authentication in the Supabase dashboard. Add these Redirect URLs:
+
+- `http://localhost:3000/auth/callback`
+- your production origin + `/auth/callback`
+
+Set the Site URL to your app origin. Email confirmation is supported: after signup, users must confirm before signing in unless confirmation is disabled in the dashboard.
 
 ## Local Development
 

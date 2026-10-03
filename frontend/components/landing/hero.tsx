@@ -11,7 +11,7 @@ import Link from "next/link";
 import { heroAgents } from "@/components/landing/landing-data";
 import { Section } from "@/components/landing/section";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -120,16 +120,15 @@ export function Hero() {
             analyze, and plan your next startup or project.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" render={<Link href="#start-research" />}>
+            <Link href="/signup" className={buttonVariants({ size: "lg" })}>
               Start Research
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              render={<Link href="#example-report" />}
+            </Link>
+            <Link
+              href="#example-report"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               Explore Demo
-            </Button>
+            </Link>
           </div>
         </div>
 

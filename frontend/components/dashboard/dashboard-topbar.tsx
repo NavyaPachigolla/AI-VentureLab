@@ -1,7 +1,9 @@
 "use client";
 
-import { Bell, Menu, Search, User } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 
+import { useDashboardUser } from "@/components/dashboard/dashboard-user-context";
+import { LogoutButton } from "@/components/dashboard/logout-button";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,8 @@ export function DashboardTopbar({
   onMenuClick,
   className,
 }: DashboardTopbarProps) {
+  const user = useDashboardUser();
+
   return (
     <header
       className={cn(
@@ -68,15 +72,21 @@ export function DashboardTopbar({
           <Bell className="size-4" />
         </Button>
         <ThemeToggle />
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="rounded-full"
-          aria-label="User menu"
+        <div className="hidden min-w-0 sm:block">
+          <p className="max-w-[10rem] truncate text-right text-xs font-medium">
+            {user.displayName}
+          </p>
+          <p className="max-w-[10rem] truncate text-right text-[11px] text-muted-foreground">
+            {user.email}
+          </p>
+        </div>
+        <span
+          className="flex size-8 items-center justify-center rounded-full border border-border/70 bg-muted/40 text-xs font-medium"
+          aria-hidden="true"
         >
-          <User className="size-4" />
-        </Button>
+          {user.initials}
+        </span>
+        <LogoutButton className="hidden sm:inline-flex" />
       </div>
     </header>
   );

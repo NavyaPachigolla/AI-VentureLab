@@ -33,9 +33,11 @@ export function mapProjectRecordToDashboardProject(
 }
 
 export function mapFormDataToProjectInsert(
-  data: ProjectFormData
+  data: ProjectFormData,
+  userId: string
 ): ProjectInsert {
   return {
+    user_id: userId,
     project_name: data.projectName,
     project_type: data.projectType,
     industry: data.industry || null,
@@ -53,6 +55,5 @@ export function mapFormDataToProjectInsert(
     additional_notes: data.additionalNotes || null,
     status: "Draft",
     validation_score: null,
-    user_id: null,
   };
 }

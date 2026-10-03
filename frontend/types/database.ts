@@ -35,7 +35,7 @@ export type Database = {
         };
         Insert: {
           id?: string;
-          user_id?: string | null;
+          user_id: string;
           project_name: string;
           project_type: string;
           industry?: string | null;
@@ -79,7 +79,15 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "projects_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: Record<string, never>;

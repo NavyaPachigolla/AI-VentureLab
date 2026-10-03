@@ -71,22 +71,48 @@ export function ProjectForm() {
         body: JSON.stringify(formData),
       });
 
-      const result: {
+      let result: {
         error?: string;
+        details?: string;
+        code?: string;
         errors?: Record<string, string>;
-      } = await response.json();
+      } = {};
+
+      try {
+        result = await response.json();
+      } catch {
+        setSubmitError(
+          "Unable to save project. Please check your Supabase configuration and try again."
+        );
+        return;
+      }
 
       if (!response.ok) {
+        if (result.code === "AUTH_REQUIRED") {
+          window.location.href = "/login?next=/dashboard/projects/new";
+          return;
+        }
+
         if (result.errors) {
           setErrors((current) => ({ ...current, ...result.errors }));
         }
-        setSubmitError(result.error ?? "Failed to save project.");
+
+        const apiMessage = [result.error, result.details]
+          .filter((part): part is string => Boolean(part && part.trim()))
+          .join(" ");
+
+        setSubmitError(
+          apiMessage ||
+            "Unable to save project. Please check your Supabase configuration and try again."
+        );
         return;
       }
 
       setSubmitted(true);
     } catch {
-      setSubmitError("Unable to reach the server. Please try again.");
+      setSubmitError(
+        "Unable to save project. Please check your Supabase configuration and try again."
+      );
     } finally {
       setIsSubmitting(false);
     }

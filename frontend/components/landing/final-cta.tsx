@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { Section } from "@/components/landing/section";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function FinalCta() {
   return (
@@ -19,14 +20,15 @@ export function FinalCta() {
             Research it. Validate it. Improve it. Plan it.
           </p>
           <div className="mt-8">
-            <Button
-              size="lg"
-              variant="secondary"
-              className="bg-background text-foreground hover:bg-background/90"
-              render={<Link href="#start-research" />}
+            <Link
+              href="/signup"
+              className={cn(
+                buttonVariants({ size: "lg", variant: "secondary" }),
+                "bg-background text-foreground hover:bg-background/90"
+              )}
             >
               Start Your Research
-            </Button>
+            </Link>
           </div>
         </div>
       </div>

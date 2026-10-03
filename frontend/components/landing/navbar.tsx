@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { navLinks } from "@/components/landing/landing-data";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useBrowserAuthUser } from "@/lib/auth/browser";
 import { cn } from "@/lib/utils";
 
 const THEME_EVENT = "ai-venturelab-theme-change";
@@ -61,6 +62,62 @@ function ThemeToggle() {
   );
 }
 
+function AuthNavLinks({
+  mobile = false,
+  onNavigate,
+}: {
+  mobile?: boolean;
+  onNavigate?: () => void;
+}) {
+  const { user } = useBrowserAuthUser();
+
+  if (user) {
+    return (
+      <>
+        <Link
+          href="/dashboard"
+          onClick={onNavigate}
+          className={buttonVariants({
+            variant: mobile ? "outline" : "ghost",
+            size: mobile ? "default" : "sm",
+          })}
+        >
+          Dashboard
+        </Link>
+        <Link
+          href="/dashboard/projects/new"
+          onClick={onNavigate}
+          className={buttonVariants({ size: mobile ? "default" : "sm" })}
+        >
+          Start Research
+        </Link>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className={buttonVariants({
+          variant: mobile ? "outline" : "ghost",
+          size: mobile ? "default" : "sm",
+        })}
+      >
+        Sign In
+      </Link>
+      <Link
+        href="/signup"
+        onClick={onNavigate}
+        className={buttonVariants({ size: mobile ? "default" : "sm" })}
+      >
+        Start Research
+      </Link>
+    </>
+  );
+}
+
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -95,12 +152,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
-          <Button variant="ghost" size="sm" render={<Link href="#sign-in" />}>
-            Sign In
-          </Button>
-          <Button size="sm" render={<Link href="#start-research" />}>
-            Start Research
-          </Button>
+          <AuthNavLinks />
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
@@ -141,10 +193,7 @@ export function Navbar() {
             </Link>
           ))}
           <div className="mt-3 grid gap-2 border-t border-border/60 pt-4">
-            <Button variant="outline" render={<Link href="#sign-in" />}>
-              Sign In
-            </Button>
-            <Button render={<Link href="#start-research" />}>Start Research</Button>
+            <AuthNavLinks mobile onNavigate={() => setMobileOpen(false)} />
           </div>
         </nav>
       </div>

@@ -49,12 +49,6 @@ export type ResearchAgent = {
   status: AgentStatus;
 };
 
-export const dashboardUser = {
-  name: "Alex Johnson",
-  plan: "Free Plan",
-  greeting: "Good morning, Alex",
-} as const;
-
 export const dashboardStats: DashboardStat[] = [
   {
     label: "Projects Researched",

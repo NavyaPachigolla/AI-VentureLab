@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
-  dashboardUser,
   sidebarNavItems,
   sidebarSecondaryNav,
 } from "@/components/dashboard/dashboard-data";
+import { useDashboardUser } from "@/components/dashboard/dashboard-user-context";
+import { LogoutButton } from "@/components/dashboard/logout-button";
 import { cn } from "@/lib/utils";
 
 type DashboardSidebarProps = {
@@ -30,6 +31,7 @@ export function DashboardSidebar({
   className,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const user = useDashboardUser();
 
   return (
     <aside
@@ -100,19 +102,22 @@ export function DashboardSidebar({
       </nav>
 
       <div className="border-t border-border/60 p-4">
-        <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/80 p-3">
-          <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary"
-            aria-hidden="true"
-          >
-            AJ
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{dashboardUser.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {dashboardUser.plan}
-            </p>
+        <div className="rounded-xl border border-border/60 bg-background/80 p-3">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary"
+              aria-hidden="true"
+            >
+              {user.initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{user.displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.email || "Signed in"}
+              </p>
+            </div>
           </div>
+          <LogoutButton variant="ghost" className="mt-3 w-full justify-start" />
         </div>
       </div>
     </aside>
