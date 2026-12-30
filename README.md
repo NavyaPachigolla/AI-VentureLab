@@ -1,166 +1,64 @@
-# AI VentureLab – AI-Powered Project Research Assistant
+# AI VentureLab
 
-AI VentureLab is an AI-powered web application designed to help students, researchers, and startup founders validate their project ideas before starting development.
+AI-Powered Multi-Agent Startup & Project Research Assistant built with **Next.js 16 (App Router, Turbopack)**, **React 19**, **TypeScript**, **Tailwind CSS 4**, and **Supabase**.
 
-It helps users discover existing similar projects, analyze competitors, identify user problems, and find opportunities to improve their ideas through research and AI-powered analysis.
+## Features Implemented (Phases 1–11)
 
-## 🎯 Project Objectives
+- **Landing Page (`/`)**: Responsive marketing site with dark/light mode and auth-aware navigation.
+- **Authentication (`/login`, `/signup`, `/auth/callback`)**: Email/password signup, login, email confirmation callback, logout, and middleware-enforced route protection.
+- **Project CRUD (`/dashboard`, `/dashboard/projects`, `/dashboard/projects/new`, `/dashboard/projects/[id]`, `/dashboard/projects/[id]/edit`)**:
+  - 5-step wizard reused for both creating and editing projects (**Idea → Problem → Users → Research → Review**).
+  - Full `GET`/`POST /api/projects` and `GET`/`PATCH`/`DELETE /api/projects/[id]` APIs with UUID/payload validation and per-user ownership checks.
+  - Native `<dialog>` delete confirmation modal.
+  - Real dashboard statistics, recent activity, and validation overview computed from Supabase (no hardcoded demo stats).
+- **Research Database Schema & RLS (`frontend/supabase/migrations/`)**:
+  - `public.projects` (ownership + RLS)
+  - `public.research_runs`, `public.agent_outputs`, `public.sources`, `public.reports` (Phase 8 migration with composite FKs, constraints, indexes, and 16 user-scoped RLS policies).
+- **External Research Source Connectors (Phase 9 — `frontend/lib/research/`)**:
+  - GitHub REST API, arXiv Atom API, Reddit OAuth2 API, Product Hunt GraphQL v2, and Web Search (Tavily / Google Custom Search).
+  - Normalized source format, request timeouts, rate-limit handling, URL sanitization, deduplication, and `POST /api/research/search`.
+- **Six-Agent AI System (Phase 10 — `frontend/lib/agents/`)**:
+  - `research_coordinator`, `project_existence`, `competitor_analysis`, `user_feedback`, `innovation`, and `report_generation`.
+  - Configurable server-side LLM layer (Google Gemini free tier default or any OpenAI-compatible provider such as Groq).
+  - Strict citation verification stripping unverified/hallucinated URLs and marking unsupported claims honestly.
+- **Execution UI, Progress, History & Reports (Phase 11)**:
+  - **Start Research** runner on `/dashboard/projects/[id]` with live 6-agent status polling, duplicate-run protection (`409`), research history list, and 11-section responsive report dashboard (`/dashboard/reports` & `/dashboard/reports/[reportId]`).
+  - `SupabaseResearchPersistence` using only the authenticated user's client (never a service-role key).
 
-- Check whether a similar project or solution already exists.
-- Identify competitors and analyze their features.
-- Understand user reviews, complaints, and pain points.
-- Discover gaps in existing solutions.
-- Suggest unique and useful features.
-- Generate a structured project research report.
-
-## 🚀 Key Features
-
-- User registration and login.
-- Secure user authentication.
-- Project creation through a multi-step form.
-- Store and manage user project details.
-- Dashboard to view projects.
-- Research goals and project information management.
-- Planned multi-agent AI research and report generation.
-
-## 🤖 Multi-Agent AI Architecture
-
-The planned AI system consists of specialized agents:
-
-| Agent | Responsibility |
-|---|---|
-| Research Coordinator Agent | Assigns tasks and coordinates all agents. |
-| Project Existence Agent | Finds similar existing projects. |
-| Competitor Analysis Agent | Identifies competitors and analyzes their features. |
-| User Feedback Agent | Analyzes user reviews and identifies problems. |
-| Innovation Agent | Suggests unique features and improvements. |
-| Report Generation Agent | Combines research findings into a final report. |
-
-### How the Agents Work
-
-1. The user submits a project idea.
-2. The Research Coordinator assigns tasks to specialized agents.
-3. Agents collect and analyze information from relevant sources.
-4. The Innovation Agent identifies opportunities and suggests improvements.
-5. The Report Generation Agent combines the findings into a structured report.
-
-**Planned research sources:** Google Search, GitHub, Product Hunt, Reddit, and research papers.
-
-## 🛠️ Technologies Used
-
-### Frontend
-- Next.js
-- React.js
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-
-### Backend
-- Next.js API Routes
-
-### Database and Authentication
-- Supabase
-- PostgreSQL
-- Supabase Auth
-- Row Level Security (RLS)
-
-### AI (Planned)
-- Large Language Model (LLM) API
-- Multi-Agent AI architecture
-
-## 📁 Project Structure
-
-```text
-AI-VentureLab/
-│
-├── frontend/
-│   ├── app/
-│   │   ├── dashboard/
-│   │   ├── login/
-│   │   ├── signup/
-│   │   └── api/
-│   │
-│   ├── components/
-│   ├── lib/
-│   ├── types/
-│   ├── public/
-│   ├── .env.example
-│   └── package.json
-│
-└── README.md
-```
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
+## Quick Start
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-### 2. Navigate to the Frontend Folder
-
-```bash
-cd AI-VentureLab/frontend
-```
-
-### 3. Install Dependencies
-
-```bash
+cd frontend
 npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env.local` file inside the `frontend` folder.
-
-Add your Supabase credentials:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-```
-
-Never upload `.env.local` or expose secret API keys on GitHub.
-
-### 5. Start the Development Server
-
-```bash
+cp .env.example .env.local
+# Edit .env.local with your own Supabase URL, publishable key, and LLM API key
 npm run dev
 ```
 
-Open:
+Open [http://localhost:3000](http://localhost:3000).
 
-```text
-http://localhost:3000
-```
+## Scripts (run inside `frontend/`)
 
-## 📌 Application Routes
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js development server on port 3000 |
+| `npm run build` | Build for production & run TypeScript checks |
+| `npm run start` | Run compiled production build |
+| `npm run lint` | Run ESLint |
+| `npm run test:research` | Run mocked Phase 9 connector tests (13 tests) |
+| `npm run test:agents` | Run mocked Phase 10 multi-agent tests (10 tests) |
+| `npm run test:runs` | Run mocked Phase 11 persistence & run tests (6 tests) |
 
-| Route | Purpose |
-|---|---|
-| `/` | Landing page |
-| `/login` | User login |
-| `/signup` | User registration |
-| `/dashboard` | User dashboard |
-| `/dashboard/projects/new` | Create a new project |
+> **Tip:** Stop `npm run dev` before running `npm run build` in the same `frontend/` directory so `.next/` manifests do not collide.
 
-## 🔮 Future Enhancements
+## Documentation
 
-- Implement the complete Multi-Agent AI workflow.
-- Integrate external research APIs.
-- Automate competitor and market research.
-- Generate AI-powered research reports.
-- Include evidence and source links in reports.
-- Add project validation scores and recommendations.
+- **Deployment & Environment Variables:** [DEPLOYMENT.md](./DEPLOYMENT.md)
+- **External Research Connectors:** [frontend/lib/research/README.md](./frontend/lib/research/README.md)
+- **Multi-Agent AI Architecture:** [frontend/lib/agents/README.md](./frontend/lib/agents/README.md)
 
-## 💡 Expected Outcome
+## Security Notes
 
-AI VentureLab aims to make project research easier, faster, and more effective by helping users understand existing solutions, identify real-world problems, and develop innovative project ideas.
-
----
-
-**Project Name:** AI VentureLab  
-**Project Type:** AI-Powered Web Application  
-**Domain:** Artificial Intelligence and Project Research  
-**Architecture:** Multi-Agent AI (planned)
+- Row Level Security (RLS) is enforced on all Supabase tables via `auth.uid()`.
+- Anonymous access (`anon`) is revoked on all project and research tables.
+- Never commit `frontend/.env.local`, use `service_role` keys in frontend code, or prefix server API keys with `NEXT_PUBLIC_`.

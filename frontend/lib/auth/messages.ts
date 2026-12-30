@@ -1,9 +1,21 @@
 export function getAuthErrorMessage(error: {
   message?: string;
   code?: string;
+  name?: string;
+  status?: number;
 } | null) {
   const code = error?.code?.toLowerCase() ?? "";
   const message = error?.message?.toLowerCase() ?? "";
+  const name = error?.name?.toLowerCase() ?? "";
+
+  if (
+    name === "authretryablefetcherror" ||
+    error?.status === 0 ||
+    message.includes("failed to fetch") ||
+    message.includes("fetch failed")
+  ) {
+    return "Unable to reach Supabase authentication. Please confirm your Supabase project is active (not paused) and that NEXT_PUBLIC_SUPABASE_URL in frontend/.env.local is correct, then restart the dev server.";
+  }
 
   if (
     code === "email_not_confirmed" ||

@@ -4,6 +4,7 @@ import { SupabaseConfigError } from "@/lib/supabase/env";
 export type ProjectApiErrorCode =
   | "VALIDATION_ERROR"
   | "AUTH_REQUIRED"
+  | "NOT_FOUND"
   | "SUPABASE_CONFIG_ERROR"
   | "SUPABASE_UNREACHABLE"
   | "SUPABASE_DATABASE_ERROR"
@@ -97,6 +98,22 @@ export function classifyProjectError(error: unknown): ClassifiedProjectError {
       details?: string;
       hint?: string;
     };
+
+    if (record.code === "PGRST116") {
+      return {
+        code: "NOT_FOUND",
+        message: "Project not found.",
+        status: 404,
+      };
+    }
+
+    if (record.code === "22P02") {
+      return {
+        code: "VALIDATION_ERROR",
+        message: "Invalid project ID format.",
+        status: 400,
+      };
+    }
 
     if (record.message || record.code) {
       const safeMessage =

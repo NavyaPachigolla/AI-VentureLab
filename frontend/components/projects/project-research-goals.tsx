@@ -85,8 +85,8 @@ export function ProjectResearchGoals({ data, errors, onChange }: SectionProps) {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Research automation will be connected in a future phase. Selections
-          are stored in frontend state only.
+          Your selected goals are saved with your project brief and will guide
+          automated research once connected.
         </p>
       </CardContent>
     </Card>

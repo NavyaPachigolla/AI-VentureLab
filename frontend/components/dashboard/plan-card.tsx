@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,17 +10,15 @@ export function PlanCard() {
   return (
     <Card className="border-border/70 bg-muted/20">
       <CardHeader>
-        <CardTitle className="text-base">AI VentureLab Free</CardTitle>
+        <CardTitle className="text-base">AI VentureLab Workspace</CardTitle>
         <CardDescription>
-          Explore the core research workflow.
+          Free preview — billing and subscriptions are not configured yet.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button type="button" variant="outline" className="w-full">
-          View Plan
-        </Button>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Demo plan card — no billing or subscriptions implemented.
+        <p className="text-xs text-muted-foreground">
+          All authenticated users can create, view, edit, and delete their own
+          project briefs.
         </p>
       </CardContent>
     </Card>

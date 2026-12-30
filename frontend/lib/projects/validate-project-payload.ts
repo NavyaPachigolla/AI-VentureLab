@@ -1,11 +1,11 @@
 import {
+  CHAR_LIMITS,
   INDUSTRIES,
   PROJECT_TYPES,
   RESEARCH_GOALS,
   USER_TYPES,
 } from "@/components/projects/project-options";
-import type { ProjectFormData } from "@/types/project";
-import type { ProjectStage, ProjectType } from "@/types/project";
+import type { ProjectFormData, ProjectStage, ProjectType } from "@/types/project";
 
 const PROJECT_STAGES: ProjectStage[] = [
   "idea",
@@ -15,9 +15,21 @@ const PROJECT_STAGES: ProjectStage[] = [
   "existing-product",
 ];
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const EXTRA_LIMITS = {
+  projectName: 150,
+  targetGeography: 200,
+} as const;
+
 export type ProjectPayloadValidationResult =
   | { success: true; data: ProjectFormData }
   | { success: false; errors: Record<string, string> };
+
+export function isValidProjectId(id: string): boolean {
+  return typeof id === "string" && UUID_REGEX.test(id.trim());
+}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -29,12 +41,29 @@ function isStringArray(value: unknown): value is string[] {
   );
 }
 
+function validateOptionalString(
+  value: unknown,
+  fieldLabel: string,
+  maxLength: number
+): string | null {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+  if (typeof value !== "string") {
+    return `${fieldLabel} must be a string.`;
+  }
+  if (value.trim().length > maxLength) {
+    return `${fieldLabel} must be ${maxLength} characters or less.`;
+  }
+  return null;
+}
+
 export function validateProjectPayload(
   body: unknown
 ): ProjectPayloadValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { success: false, errors: { form: "Invalid request body." } };
   }
 
@@ -58,6 +87,8 @@ export function validateProjectPayload(
 
   if (!isNonEmptyString(projectName)) {
     errors.projectName = "Project name is required.";
+  } else if (projectName.trim().length > EXTRA_LIMITS.projectName) {
+    errors.projectName = `Project name must be ${EXTRA_LIMITS.projectName} characters or less.`;
   }
 
   if (
@@ -79,32 +110,35 @@ export function validateProjectPayload(
 
   if (!isNonEmptyString(shortDescription)) {
     errors.shortDescription = "Short description is required.";
-  } else if (shortDescription.length > 1000) {
-    errors.shortDescription = "Short description must be 1000 characters or less.";
+  } else if (shortDescription.trim().length > CHAR_LIMITS.shortDescription) {
+    errors.shortDescription = `Short description must be ${CHAR_LIMITS.shortDescription} characters or less.`;
   }
 
   if (!isNonEmptyString(problemStatement)) {
     errors.problemStatement = "Problem statement is required.";
-  } else if (problemStatement.length > 2000) {
-    errors.problemStatement = "Problem statement must be 2000 characters or less.";
+  } else if (problemStatement.trim().length > CHAR_LIMITS.problemStatement) {
+    errors.problemStatement = `Problem statement must be ${CHAR_LIMITS.problemStatement} characters or less.`;
   }
 
   if (!isNonEmptyString(solutionIdea)) {
     errors.solutionIdea = "Solution idea is required.";
-  } else if (solutionIdea.length > 2000) {
-    errors.solutionIdea = "Solution idea must be 2000 characters or less.";
+  } else if (solutionIdea.trim().length > CHAR_LIMITS.solutionIdea) {
+    errors.solutionIdea = `Solution idea must be ${CHAR_LIMITS.solutionIdea} characters or less.`;
   }
 
-  if (
-    currentAlternative !== undefined &&
-    currentAlternative !== null &&
-    typeof currentAlternative !== "string"
-  ) {
-    errors.currentAlternative = "Current alternative must be a string.";
+  const currentAlternativeError = validateOptionalString(
+    currentAlternative,
+    "Current alternative",
+    CHAR_LIMITS.currentAlternative
+  );
+  if (currentAlternativeError) {
+    errors.currentAlternative = currentAlternativeError;
   }
 
   if (!isNonEmptyString(primaryTargetUsers)) {
     errors.primaryTargetUsers = "Primary target users are required.";
+  } else if (primaryTargetUsers.trim().length > CHAR_LIMITS.primaryTargetUsers) {
+    errors.primaryTargetUsers = `Primary target users must be ${CHAR_LIMITS.primaryTargetUsers} characters or less.`;
   }
 
   if (!isStringArray(userTypes)) {
@@ -117,20 +151,20 @@ export function validateProjectPayload(
     errors.userTypes = "User types contain invalid values.";
   }
 
-  if (
-    targetGeography !== undefined &&
-    targetGeography !== null &&
-    typeof targetGeography !== "string"
-  ) {
-    errors.targetGeography = "Target geography must be a string.";
+  const targetGeographyError = validateOptionalString(
+    targetGeography,
+    "Target geography",
+    EXTRA_LIMITS.targetGeography
+  );
+  if (targetGeographyError) {
+    errors.targetGeography = targetGeographyError;
   }
 
   if (!isStringArray(researchGoals) || researchGoals.length === 0) {
     errors.researchGoals = "Please select at least one research goal.";
   } else if (
     researchGoals.some(
-      (goal) =>
-        !RESEARCH_GOALS.some((option) => option.value === goal)
+      (goal) => !RESEARCH_GOALS.some((option) => option.value === goal)
     )
   ) {
     errors.researchGoals = "Research goals contain invalid values.";
@@ -143,37 +177,63 @@ export function validateProjectPayload(
     errors.projectStage = "A valid project stage is required.";
   }
 
+  const knownCompetitorsError = validateOptionalString(
+    knownCompetitors,
+    "Known competitors",
+    CHAR_LIMITS.knownCompetitors
+  );
+  if (knownCompetitorsError) {
+    errors.knownCompetitors = knownCompetitorsError;
+  }
+
+  const technologiesError = validateOptionalString(
+    technologiesConsidered,
+    "Technologies considered",
+    CHAR_LIMITS.technologiesConsidered
+  );
+  if (technologiesError) {
+    errors.technologiesConsidered = technologiesError;
+  }
+
+  const additionalNotesError = validateOptionalString(
+    additionalNotes,
+    "Additional notes",
+    CHAR_LIMITS.additionalNotes
+  );
+  if (additionalNotesError) {
+    errors.additionalNotes = additionalNotesError;
+  }
+
   if (Object.keys(errors).length > 0) {
     return { success: false, errors };
   }
 
-  const validatedProjectName = projectName as string;
-  const validatedProjectType = projectType as ProjectType;
-  const validatedShortDescription = shortDescription as string;
-  const validatedProblemStatement = problemStatement as string;
-  const validatedSolutionIdea = solutionIdea as string;
-  const validatedPrimaryTargetUsers = primaryTargetUsers as string;
-  const validatedUserTypes = userTypes as ProjectFormData["userTypes"];
-  const validatedResearchGoals = researchGoals as ProjectFormData["researchGoals"];
-  const validatedProjectStage = projectStage as ProjectStage;
+  const uniqueUserTypes = Array.from(
+    new Set(userTypes as ProjectFormData["userTypes"])
+  );
+  const uniqueResearchGoals = Array.from(
+    new Set(researchGoals as ProjectFormData["researchGoals"])
+  );
 
   return {
     success: true,
     data: {
-      projectName: validatedProjectName.trim(),
-      projectType: validatedProjectType,
-      industry: (typeof industry === "string" ? industry : "") as ProjectFormData["industry"],
-      shortDescription: validatedShortDescription.trim(),
-      problemStatement: validatedProblemStatement.trim(),
-      solutionIdea: validatedSolutionIdea.trim(),
+      projectName: (projectName as string).trim(),
+      projectType: projectType as ProjectType,
+      industry: (typeof industry === "string"
+        ? industry
+        : "") as ProjectFormData["industry"],
+      shortDescription: (shortDescription as string).trim(),
+      problemStatement: (problemStatement as string).trim(),
+      solutionIdea: (solutionIdea as string).trim(),
       currentAlternative:
         typeof currentAlternative === "string" ? currentAlternative.trim() : "",
-      primaryTargetUsers: validatedPrimaryTargetUsers.trim(),
-      userTypes: validatedUserTypes,
+      primaryTargetUsers: (primaryTargetUsers as string).trim(),
+      userTypes: uniqueUserTypes,
       targetGeography:
         typeof targetGeography === "string" ? targetGeography.trim() : "",
-      researchGoals: validatedResearchGoals,
-      projectStage: validatedProjectStage,
+      researchGoals: uniqueResearchGoals,
+      projectStage: projectStage as ProjectStage,
       knownCompetitors:
         typeof knownCompetitors === "string" ? knownCompetitors.trim() : "",
       technologiesConsidered:

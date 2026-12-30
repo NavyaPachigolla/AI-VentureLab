@@ -1,6 +1,8 @@
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ProjectForm } from "@/components/projects/project-form";
 
+export const dynamic = "force-dynamic";
+
 export default function NewProjectPage() {
   return (
     <DashboardShell title="New Analysis">

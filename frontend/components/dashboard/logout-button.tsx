@@ -23,7 +23,11 @@ export function LogoutButton({
     setIsSigningOut(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error("Failed to sign out:", error.message);
+        return;
+      }
       router.push("/");
       router.refresh();
     } finally {

@@ -5,11 +5,13 @@ import type { FormStep } from "@/types/project";
 type ProjectProgressProps = {
   currentStep: FormStep;
   onStepClick?: (step: FormStep) => void;
+  allowJumpAhead?: boolean;
 };
 
 export function ProjectProgress({
   currentStep,
   onStepClick,
+  allowJumpAhead = false,
 }: ProjectProgressProps) {
   return (
     <nav aria-label="Project creation progress" className="mb-8">
@@ -23,7 +25,7 @@ export function ProjectProgress({
               <button
                 type="button"
                 onClick={() => onStepClick?.(step.id as FormStep)}
-                disabled={!onStepClick || step.id > currentStep}
+                disabled={!onStepClick || (!allowJumpAhead && step.id > currentStep)}
                 className={cn(
                   "flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors",
                   isActive &&

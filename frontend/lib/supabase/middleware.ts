@@ -16,7 +16,14 @@ function isProtectedPage(pathname: string) {
 }
 
 function isProtectedApi(pathname: string) {
-  return pathname === "/api/projects" || pathname.startsWith("/api/projects/");
+  return (
+    pathname === "/api/projects" ||
+    pathname.startsWith("/api/projects/") ||
+    pathname === "/api/research" ||
+    pathname.startsWith("/api/research/") ||
+    pathname === "/api/reports" ||
+    pathname.startsWith("/api/reports/")
+  );
 }
 
 function copyCookies(from: NextResponse, to: NextResponse) {

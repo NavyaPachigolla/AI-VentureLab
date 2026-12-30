@@ -1,7 +1,10 @@
+"use client";
+
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,14 +14,21 @@ import {
 } from "@/components/ui/card";
 
 type ProjectSuccessProps = {
+  mode?: "create" | "edit";
+  projectId?: string | null;
   projectName: string;
-  onCreateAnother: () => void;
+  onCreateAnother?: () => void;
 };
 
 export function ProjectSuccess({
+  mode = "create",
+  projectId,
   projectName,
   onCreateAnother,
 }: ProjectSuccessProps) {
+  const router = useRouter();
+  const isEdit = mode === "edit";
+
   return (
     <Card className="mx-auto max-w-2xl border-border/70 text-center">
       <CardHeader className="items-center">
@@ -26,32 +36,67 @@ export function ProjectSuccess({
           <CheckCircle2 className="size-7" aria-hidden="true" />
         </span>
         <CardTitle className="text-2xl">
-          Your project is ready for research.
+          {isEdit
+            ? "Project updated successfully."
+            : "Your project is ready for research."}
         </CardTitle>
         <CardDescription className="max-w-lg text-base">
-          AI VentureLab will use your project brief to organize the research
-          workflow.
+          {isEdit
+            ? "Your latest changes have been saved to your AI VentureLab workspace."
+            : "Your project brief has been saved to your AI VentureLab workspace."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 text-sm">
           <p className="font-medium">{projectName}</p>
           <p className="mt-2 text-muted-foreground">
-            Your project brief has been saved. Research automation will be
-            connected in a future phase.
+            {isEdit
+              ? "Automated AI research is not connected yet. You can review your updated brief at any time."
+              : "Automated AI research has not started yet. It will be connected in a future phase."}
           </p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button render={<Link href="/dashboard" />}>Back to Dashboard</Button>
-          <Button
-            variant="outline"
-            render={
-              <Link href="/dashboard/projects/new" onClick={onCreateAnother} />
-            }
+          {projectId ? (
+            <Link
+              href={`/dashboard/projects/${projectId}`}
+              prefetch={false}
+              onClick={() => router.refresh()}
+              className={buttonVariants()}
+            >
+              View Project
+            </Link>
+          ) : null}
+
+          <Link
+            href="/dashboard"
+            prefetch={false}
+            onClick={() => router.refresh()}
+            className={buttonVariants({
+              variant: projectId ? "outline" : "default",
+            })}
           >
-            Create Another Project
-          </Button>
+            Back to Dashboard
+          </Link>
+
+          {!isEdit ? (
+            <Link
+              href="/dashboard/projects/new"
+              onClick={onCreateAnother}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Create Another Project
+            </Link>
+          ) : (
+            <Link
+              href="/dashboard/projects"
+              prefetch={false}
+              onClick={() => router.refresh()}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              All Projects
+            </Link>
+          )}
         </div>
       </CardContent>
     </Card>

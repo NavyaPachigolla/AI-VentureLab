@@ -12,6 +12,7 @@ import type { FormStep, ProjectFormData } from "@/types/project";
 type ProjectReviewProps = {
   data: ProjectFormData;
   onEdit: (step: FormStep) => void;
+  mode?: "create" | "edit";
 };
 
 function ReviewItem({
@@ -38,7 +39,7 @@ function ReviewItem({
   );
 }
 
-export function ProjectReview({ data, onEdit }: ProjectReviewProps) {
+export function ProjectReview({ data, onEdit, mode = "create" }: ProjectReviewProps) {
   const stageTitle =
     PROJECT_STAGES.find((stage) => stage.value === data.projectStage)?.title ??
     data.projectStage;
@@ -46,9 +47,11 @@ export function ProjectReview({ data, onEdit }: ProjectReviewProps) {
   return (
     <Card className="border-border/70">
       <CardHeader>
-        <CardTitle>Review &amp; Submit</CardTitle>
+        <CardTitle>{mode === "edit" ? "Review Changes" : "Review & Submit"}</CardTitle>
         <CardDescription>
-          Confirm your project brief before starting the demo research workflow.
+          {mode === "edit"
+            ? "Confirm your updated project brief before saving changes."
+            : "Confirm your project brief before saving it to your workspace."}
         </CardDescription>
       </CardHeader>
       <CardContent>

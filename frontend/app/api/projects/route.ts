@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 
+import { requireSessionUser } from "@/lib/auth/session";
 import { createProject, listProjects } from "@/lib/projects/repository";
 import { validateProjectPayload } from "@/lib/projects/validate-project-payload";
 import { mapProjectRecordToDashboardProject } from "@/lib/projects/map-project";
 import { classifyProjectError } from "@/lib/supabase/errors";
+
+export const dynamic = "force-dynamic";
 
 function jsonError(
   status: number,
@@ -19,7 +23,8 @@ function jsonError(
 
 export async function GET() {
   try {
-    const projects = await listProjects();
+    await requireSessionUser();
+    const projects = await listProjects(100);
     return NextResponse.json({ projects });
   } catch (error) {
     const classified = classifyProjectError(error);
@@ -33,6 +38,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    await requireSessionUser();
+
     let body: unknown;
 
     try {
@@ -55,6 +62,9 @@ export async function POST(request: Request) {
     }
 
     const project = await createProject(validation.data);
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/projects");
 
     return NextResponse.json(
       {

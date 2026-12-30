@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   sidebarNavItems,
   sidebarSecondaryNav,
+  type NavItem,
 } from "@/components/dashboard/dashboard-data";
 import { useDashboardUser } from "@/components/dashboard/dashboard-user-context";
 import { LogoutButton } from "@/components/dashboard/logout-button";
@@ -17,12 +18,11 @@ type DashboardSidebarProps = {
   className?: string;
 };
 
-function isNavItemActive(
-  pathname: string,
-  item: (typeof sidebarNavItems)[number]
-) {
-  if (!("match" in item) || !item.match) return false;
-  if ("exact" in item && item.exact) return pathname === item.match;
+function isNavItemActive(pathname: string, item: NavItem) {
+  if (item.excludePrefix && (pathname === item.excludePrefix || pathname.startsWith(`${item.excludePrefix}/`))) {
+    return false;
+  }
+  if (item.exact) return pathname === item.match;
   return pathname === item.match || pathname.startsWith(`${item.match}/`);
 }
 
@@ -86,12 +86,20 @@ export function DashboardSidebar({
           </p>
           {sidebarSecondaryNav.map((item) => {
             const Icon = item.icon;
+            const active = isNavItemActive(pathname, item);
+
             return (
               <Link
                 key={item.label}
                 href={item.href}
                 onClick={onNavigate}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 {item.label}

@@ -1,4 +1,6 @@
-import { dashboardStats } from "@/components/dashboard/dashboard-data";
+import { CheckCircle2, FileEdit, FolderKanban, TrendingUp } from "lucide-react";
+
+import type { Project } from "@/components/dashboard/dashboard-data";
 import {
   Card,
   CardContent,
@@ -6,14 +8,71 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export function StatsGrid() {
+type StatsGridProps = {
+  projects: Project[];
+};
+
+export function StatsGrid({ projects }: StatsGridProps) {
+  const totalProjects = projects.length;
+  const draftCount = projects.filter((p) => p.status === "Draft").length;
+  const analyzingCount = projects.filter((p) => p.status === "Analyzing").length;
+  const completedCount = projects.filter((p) => p.status === "Completed").length;
+
+  const scoredProjects = projects.filter(
+    (p): p is Project & { validationScore: number } =>
+      typeof p.validationScore === "number"
+  );
+  const averageScore =
+    scoredProjects.length > 0
+      ? Math.round(
+          scoredProjects.reduce((sum, p) => sum + p.validationScore, 0) /
+            scoredProjects.length
+        )
+      : null;
+
+  const stats = [
+    {
+      label: "Total Projects",
+      value: String(totalProjects),
+      helper:
+        totalProjects === 0
+          ? "Create your first brief"
+          : `${totalProjects} saved in workspace`,
+      icon: FolderKanban,
+    },
+    {
+      label: "Draft Briefs",
+      value: String(draftCount),
+      helper: "Awaiting research run",
+      icon: FileEdit,
+    },
+    {
+      label: "Completed Research",
+      value: String(completedCount),
+      helper:
+        analyzingCount > 0
+          ? `${analyzingCount} analyzing`
+          : "No active analyses",
+      icon: CheckCircle2,
+    },
+    {
+      label: "Avg. Validation Score",
+      value: averageScore !== null ? `${averageScore}%` : "—",
+      helper:
+        scoredProjects.length > 0
+          ? `Across ${scoredProjects.length} scored project${scoredProjects.length === 1 ? "" : "s"}`
+          : "No validation scores yet",
+      icon: TrendingUp,
+    },
+  ];
+
   return (
     <section aria-labelledby="dashboard-stats-heading" className="mb-8">
       <h2 id="dashboard-stats-heading" className="sr-only">
         Dashboard statistics
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {dashboardStats.map((stat) => {
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
             <Card
@@ -32,19 +91,14 @@ export function StatsGrid() {
                 <p className="text-3xl font-semibold tracking-tight">
                   {stat.value}
                 </p>
-                {stat.trend ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {stat.trend}
-                  </p>
-                ) : null}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {stat.helper}
+                </p>
               </CardContent>
             </Card>
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Demo statistics shown for preview purposes only.
-      </p>
     </section>
   );
 }
